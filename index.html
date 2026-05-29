@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macs Career Framework</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  --bg:#f8f7f4;--surface:#ffffff;--surface2:#f1f0ec;--border:#e5e3dc;
+  --text:#1a1917;--text2:#6b6860;--text3:#9b9890;
+  --accent:#2d6a4f;--accent-light:#e8f5ee;
+  --leadership:#2d6a4f;--leadership-light:#e8f5ee;
+  --specialist:#5b4ba0;--specialist-light:#eeebf9;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);--shadow:0 4px 16px rgba(0,0,0,0.08);--shadow-lg:0 12px 40px rgba(0,0,0,0.12);
+  --radius:12px;--radius-lg:20px;--t:all 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"]{
+  --bg:#111110;--surface:#1c1c1a;--surface2:#252523;--border:#2e2e2b;
+  --text:#f5f3ee;--text2:#a8a69f;--text3:#6b6860;
+  --accent:#4ade80;--accent-light:#0f2a1a;
+  --leadership-light:#0f2a1a;--specialist-light:#1e1835;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow:0 4px 16px rgba(0,0,0,0.4);--shadow-lg:0 12px 40px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;transition:var(--t);}
+
+.app{display:flex;min-height:100vh;}
+.sidebar{width:272px;min-width:272px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;transition:var(--t);}
+.sidebar-header{padding:22px 18px 14px;border-bottom:1px solid var(--border);}
+.logo{font-family:'DM Serif Display',serif;font-size:21px;color:var(--text);letter-spacing:-0.5px;line-height:1.2;}
+.logo span{color:var(--accent);}
+.logo-sub{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.track-toggle{padding:10px;border-bottom:1px solid var(--border);}
+.track-btn-group{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px;}
+.track-btn{flex:1;padding:7px 8px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:500;font-family:inherit;transition:var(--t);color:var(--text2);background:none;}
+.track-btn.active-l{background:var(--surface);color:var(--leadership);font-weight:600;box-shadow:var(--shadow-sm);}
+.track-btn.active-s{background:var(--surface);color:var(--specialist);font-weight:600;box-shadow:var(--shadow-sm);}
+.grade-list{padding:8px 10px 4px;}
+.grade-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;cursor:pointer;transition:var(--t);margin-bottom:2px;}
+.grade-item:hover{background:var(--surface2);}
+.grade-item.sel-l{background:var(--leadership-light);}
+.grade-item.sel-s{background:var(--specialist-light);}
+.grade-badge{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;}
+.gb-l{background:var(--leadership-light);color:var(--leadership);}
+.gb-s{background:var(--specialist-light);color:var(--specialist);}
+.grade-item.sel-l .gb-l{background:var(--leadership);color:#fff;}
+.grade-item.sel-s .gb-s{background:var(--specialist);color:#fff;}
+.grade-info{flex:1;min-width:0;}
+.grade-title{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.grade-cat{font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-section{padding:10px 10px 6px;}
+.sidebar-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);padding:0 8px;margin-bottom:5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:var(--t);font-size:13.5px;color:var(--text2);font-weight:450;text-decoration:none;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:600;}
+.nav-icon{font-size:15px;opacity:0.65;flex-shrink:0;}
+.sidebar-footer{margin-top:auto;padding:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.theme-toggle{background:var(--surface2);border:none;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:15px;transition:var(--t);color:var(--text2);}
+.theme-toggle:hover{background:var(--border);}
+
+.main{margin-left:272px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;z-index:50;backdrop-filter:blur(8px);}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.breadcrumb{font-size:13px;color:var(--text3);display:flex;align-items:center;gap:6px;}
+.breadcrumb span{color:var(--text);font-weight:500;}
+.search-wrap{position:relative;}
+.search-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px 7px 34px;font-family:inherit;font-size:13px;color:var(--text);width:220px;outline:none;transition:var(--t);}
+.search-input:focus{border-color:var(--accent);background:var(--surface);width:280px;}
+.search-input::placeholder{color:var(--text3);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none;}
+.search-results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);max-height:300px;overflow-y:auto;z-index:200;display:none;}
+.search-results.open{display:block;}
+.sr-item{padding:9px 13px;cursor:pointer;border-bottom:1px solid var(--border);transition:var(--t);}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--surface2);}
+.sr-title{font-size:13px;font-weight:500;}
+.sr-ctx{font-size:11px;color:var(--text3);margin-top:1px;}
+.sr-item mark{background:var(--accent-light);color:var(--accent);border-radius:2px;padding:0 2px;}
+
+.content{padding:32px 36px;max-width:1100px;flex:1;}
+.fade-in{animation:fadeIn 0.28s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* HOME */
+.hero{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--border);border-radius:var(--radius-lg);padding:44px 36px;margin-bottom:28px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,var(--accent-light) 0%,transparent 70%);pointer-events:none;}
+.hero-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-bottom:10px;}
+.hero h1{font-family:'DM Serif Display',serif;font-size:38px;line-height:1.15;letter-spacing:-1px;color:var(--text);margin-bottom:14px;}
+.hero p{font-size:16px;color:var(--text2);max-width:500px;line-height:1.7;font-weight:300;}
+.hero-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer;transition:var(--t);border:none;text-decoration:none;}
+.btn-green{background:var(--leadership);color:#fff;box-shadow:0 2px 8px rgba(45,106,79,0.3);}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(45,106,79,0.4);}
+.btn-purple{background:var(--specialist);color:#fff;box-shadow:0 2px 8px rgba(91,75,160,0.3);}
+.btn-purple:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(91,75,160,0.4);}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:28px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:var(--t);cursor:pointer;}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+.card-icon{font-size:26px;margin-bottom:10px;display:block;}
+.card h3{font-size:15px;font-weight:600;margin-bottom:5px;color:var(--text);}
+.card p{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* GRADE VIEW */
+.grade-header{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px;flex-wrap:wrap;}
+.grade-num{font-family:'DM Serif Display',serif;font-size:48px;line-height:1;letter-spacing:-2px;flex-shrink:0;}
+.grade-num.gl{color:var(--leadership);}
+.grade-num.gs{color:var(--specialist);}
+.grade-header-info{flex:1;}
+.track-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:3px 9px;border-radius:20px;margin-bottom:7px;}
+.pill-l{background:var(--leadership-light);color:var(--leadership);}
+.pill-s{background:var(--specialist-light);color:var(--specialist);}
+.grade-header h2{font-family:'DM Serif Display',serif;font-size:27px;letter-spacing:-0.5px;margin-bottom:5px;}
+.grade-summary{font-size:14.5px;color:var(--text2);line-height:1.7;max-width:580px;}
+.nav-grade-btns{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;}
+.ngb{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer;transition:var(--t);font-family:inherit;font-weight:500;}
+.ngb:hover:not(:disabled){background:var(--surface2);color:var(--text);}
+.ngb:disabled{opacity:0.35;cursor:not-allowed;}
+
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:22px;}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--t);}
+.comp-card:hover{box-shadow:var(--shadow);}
+.comp-hdr{padding:14px 16px 11px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+.comp-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.comp-title-wrap{flex:1;}
+.comp-title-wrap h4{font-size:13.5px;font-weight:600;color:var(--text);}
+.comp-title-wrap p{font-size:11px;color:var(--text3);margin-top:1px;font-style:italic;}
+.comp-chev{color:var(--text3);font-size:14px;transition:transform 0.2s;}
+.comp-chev.open{transform:rotate(180deg);}
+.comp-body{padding:12px 16px 14px;display:none;}
+.comp-body.open{display:block;}
+.blist{list-style:none;}
+.bitem{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;color:var(--text);line-height:1.55;border-bottom:1px solid var(--border);}
+.bitem:last-child{border-bottom:none;}
+.bdot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+
+.c-br{border-top:3px solid #3b82f6;} .i-br{background:#eff6ff;} .d-br{background:#3b82f6;}
+.c-pd{border-top:3px solid #22c55e;} .i-pd{background:#f0fdf4;} .d-pd{background:#22c55e;}
+.c-oe{border-top:3px solid #8b5cf6;} .i-oe{background:#f5f3ff;} .d-oe{background:#8b5cf6;}
+.c-ldr{border-top:3px solid #f59e0b;} .i-ldr{background:#fffbeb;} .d-ldr{background:#f59e0b;}
+.c-rel{border-top:3px solid #f43f5e;} .i-rel{background:#fff1f2;} .d-rel{background:#f43f5e;}
+.c-gi{border-top:3px solid #06b6d4;} .i-gi{background:#ecfeff;} .d-gi{background:#06b6d4;}
+
+.dev-box{background:#fff8f5;border:1px solid #fde8d8;border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;}
+[data-theme="dark"] .dev-box{background:#1f1510;border-color:#3a2010;}
+.dev-ttl{font-size:13px;font-weight:600;color:#d97706;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.dev-item{display:flex;gap:9px;padding:4px 0;font-size:13px;color:var(--text2);line-height:1.55;}
+.dev-item::before{content:'⚠';font-size:11px;flex-shrink:0;margin-top:2px;}
+.note-box{background:var(--accent-light);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--accent);margin-bottom:20px;display:flex;gap:7px;}
+
+/* COMPARE */
+.section-hdr{margin-bottom:22px;}
+.section-hdr h2{font-family:'DM Serif Display',serif;font-size:27px;letter-spacing:-0.5px;margin-bottom:5px;}
+.section-hdr p{font-size:14px;color:var(--text2);line-height:1.6;}
+.compare-controls{display:flex;gap:10px;align-items:center;margin-bottom:22px;flex-wrap:wrap;}
+.sel-wrap{position:relative;flex:1;min-width:180px;}
+.sel-wrap select{appearance:none;width:100%;padding:9px 32px 9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13.5px;color:var(--text);cursor:pointer;outline:none;transition:var(--t);}
+.sel-wrap select:focus{border-color:var(--accent);}
+.sel-arr{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text3);font-size:12px;}
+.cmp-vs{font-size:14px;font-weight:600;color:var(--text3);flex-shrink:0;}
+.compare-table{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.cmp-row{display:grid;grid-template-columns:150px 1fr 1fr;border-bottom:1px solid var(--border);}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-row.hdr{background:var(--surface2);}
+.cmp-cell{padding:13px 15px;font-size:13px;color:var(--text);border-right:1px solid var(--border);line-height:1.55;}
+.cmp-cell:last-child{border-right:none;}
+.cmp-cell.lbl{font-weight:600;color:var(--text2);font-size:11.5px;display:flex;align-items:center;gap:5px;}
+.cmp-cell ul{list-style:none;}
+.cmp-cell li{padding:3px 0;display:flex;gap:6px;align-items:flex-start;font-size:12.5px;}
+.cmp-cell li::before{content:'•';color:var(--text3);flex-shrink:0;}
+
+/* COACH */
+.coach-layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start;}
+.coach-chat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;height:580px;}
+.chat-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-av{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--leadership) 0%,#1a4d37 100%);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.chat-hdr-info h3{font-size:14px;font-weight:600;}
+.chat-hdr-info p{font-size:11.5px;color:var(--text3);}
+.online-dot{width:7px;height:7px;background:#22c55e;border-radius:50%;margin-left:auto;box-shadow:0 0 5px rgba(34,197,94,0.5);}
+.chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;}
+.msg{display:flex;gap:9px;align-items:flex-start;animation:msgIn 0.22s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.msg.user{flex-direction:row-reverse;}
+.msg-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.msg-av.ai{background:linear-gradient(135deg,var(--leadership) 0%,#1a4d37 100%);}
+.msg-av.usr{background:var(--surface2);}
+.msg-bubble{max-width:76%;padding:10px 14px;border-radius:13px;font-size:13px;line-height:1.65;}
+.msg.ai .msg-bubble{background:var(--surface2);border-radius:3px 13px 13px 13px;color:var(--text);}
+.msg.user .msg-bubble{background:var(--leadership);color:#fff;border-radius:13px 3px 13px 13px;}
+.msg-bubble ul{padding-left:16px;margin-top:5px;}
+.msg-bubble li{margin-bottom:3px;}
+.chat-inp-area{padding:14px;border-top:1px solid var(--border);}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+.qbtn{padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-family:inherit;font-size:11.5px;color:var(--text2);cursor:pointer;transition:var(--t);}
+.qbtn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent);}
+.chat-inp-row{display:flex;gap:7px;align-items:flex-end;}
+.chat-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-family:inherit;font-size:13px;color:var(--text);resize:none;outline:none;transition:var(--t);max-height:90px;line-height:1.5;}
+.chat-inp:focus{border-color:var(--accent);background:var(--surface);}
+.chat-inp::placeholder{color:var(--text3);}
+.send-btn{width:36px;height:36px;border-radius:9px;background:var(--leadership);color:#fff;border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:var(--t);flex-shrink:0;}
+.send-btn:hover{transform:scale(1.05);}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.coach-aside{display:flex;flex-direction:column;gap:14px;}
+.ctx-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.ctx-card h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text);}
+.ctx-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:4px;}
+.prompt-pill{padding:7px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:12.5px;color:var(--text2);cursor:pointer;transition:var(--t);display:flex;align-items:flex-start;gap:7px;line-height:1.5;text-align:left;width:100%;border:none;background:var(--surface2);margin-bottom:5px;}
+.prompt-pill:hover{background:var(--accent-light);color:var(--accent);}
+.prompt-pill::before{content:'"';font-size:16px;line-height:1;opacity:0.35;flex-shrink:0;}
+
+/* TYPING */
+.typing-ind{display:flex;gap:4px;padding:11px 14px;background:var(--surface2);border-radius:3px 13px 13px 13px;width:fit-content;}
+.tdot{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:tdot 1.2s infinite;}
+.tdot:nth-child(2){animation-delay:0.2s;}
+.tdot:nth-child(3){animation-delay:0.4s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+
+/* GOALS */
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:var(--t);}
+.goal-card:hover{box-shadow:var(--shadow);}
+.goal-card-ico{font-size:22px;margin-bottom:9px;}
+.goal-card h4{font-size:14px;font-weight:600;margin-bottom:9px;color:var(--text);}
+.gitems{list-style:none;}
+.gitem{padding:5px 0;font-size:12.5px;color:var(--text2);line-height:1.55;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:7px;}
+.gitem:last-child{border-bottom:none;}
+.gitem::before{content:'→';color:var(--accent);font-size:11px;margin-top:2px;flex-shrink:0;}
+
+/* TOOLKIT */
+.toolkit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:22px;}
+.tk-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:var(--t);}
+.tk-card:hover{box-shadow:var(--shadow);}
+.tk-head{display:flex;align-items:center;gap:11px;margin-bottom:12px;}
+.tk-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.tk-card h4{font-size:14.5px;font-weight:600;}
+.tk-card .tk-desc{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6;}
+.prompt-list{list-style:none;}
+.prompt-item{padding:7px 10px;background:var(--surface2);border-radius:7px;font-size:12.5px;color:var(--text);margin-bottom:5px;cursor:pointer;transition:var(--t);border:1px solid transparent;display:flex;align-items:flex-start;gap:7px;line-height:1.5;}
+.prompt-item:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+.prompt-item::before{content:'"';font-size:16px;line-height:1;flex-shrink:0;opacity:0.35;}
+
+/* PROGRESSION */
+.prog-track{position:relative;padding-bottom:16px;}
+.prog-track::before{content:'';position:absolute;left:19px;top:20px;bottom:0;width:2px;background:var(--border);}
+.prog-item{display:flex;gap:14px;padding-bottom:18px;position:relative;}
+.prog-dot-w{position:relative;z-index:1;}
+.prog-dot{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;cursor:pointer;transition:var(--t);border:2px solid transparent;}
+.prog-dot:hover{transform:scale(1.08);}
+.prog-dot.pdl{background:var(--leadership-light);color:var(--leadership);}
+.prog-dot.pds{background:var(--specialist-light);color:var(--specialist);}
+.prog-dot.cur-l{background:var(--leadership);color:#fff;box-shadow:0 0 0 3px var(--leadership-light);}
+.prog-dot.cur-s{background:var(--specialist);color:#fff;box-shadow:0 0 0 3px var(--specialist-light);}
+.prog-content{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:var(--t);}
+.prog-content:hover{box-shadow:var(--shadow);}
+.prog-content h4{font-size:14.5px;font-weight:600;margin-bottom:3px;}
+.prog-content p{font-size:13px;color:var(--text2);line-height:1.55;}
+.prog-cat{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:3px;}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--surface2);border-radius:9px;padding:3px;margin-bottom:22px;width:fit-content;}
+.tab{padding:7px 15px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;transition:var(--t);color:var(--text2);background:none;}
+.tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm);}
+
+/* MOBILE */
+.menu-toggle{display:none;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);cursor:pointer;font-size:17px;color:var(--text);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:90;}
+.overlay.open{display:block;}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 14px;}
+  .content{padding:18px 14px;}
+  .coach-layout{grid-template-columns:1fr;}
+  .comp-grid{grid-template-columns:1fr;}
+  .cmp-row{grid-template-columns:100px 1fr 1fr;}
+  .menu-toggle{display:flex;}
+  .hero h1{font-size:28px;}
+}
+@media(min-width:900px){.menu-toggle,.overlay{display:none!important;}}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1a1917;color:#fff;padding:9px 18px;border-radius:8px;font-size:12.5px;z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">Macs <span>Career</span><br>Framework</div>
+    <div class="logo-sub">Development Platform</div>
+  </div>
+  <div class="track-toggle">
+    <div class="track-btn-group">
+      <button class="track-btn active-l" onclick="setTrack('leadership')" id="btnL">👔 Leadership</button>
+      <button class="track-btn" onclick="setTrack('specialist')" id="btnS">⚡ Specialist</button>
+    </div>
+  </div>
+  <div class="grade-list" id="gradeList"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Tools</div>
+    <button class="nav-item" onclick="showView('coach')" id="nav-coach"><span class="nav-icon">🤖</span>Career Coach</button>
+    <button class="nav-item" onclick="showView('compare')" id="nav-compare"><span class="nav-icon">⚖️</span>Compare Levels</button>
+    <button class="nav-item" onclick="showView('goals')" id="nav-goals"><span class="nav-icon">🎯</span>Goal Setting</button>
+    <button class="nav-item" onclick="showView('manager')" id="nav-manager"><span class="nav-icon">🧰</span>Manager Toolkit</button>
+    <button class="nav-item" onclick="showView('progression')" id="nav-progression"><span class="nav-icon">📈</span>Career Path</button>
+  </div>
+  <div class="sidebar-footer">
+    <span style="font-size:11.5px;color:var(--text3)">Macs People Team</span>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  </div>
+</aside>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="openSidebar()">☰</button>
+      <div class="breadcrumb" id="breadcrumb"><span>Home</span></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="Search behaviours…" id="searchInput" oninput="handleSearch(this.value)" onfocus="showSR()" onblur="setTimeout(hideSR,180)">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </header>
+  <div class="content fade-in" id="mainContent"></div>
+</main>
+</div>
+<div id="toast"></div>
+<script>
+// ── DATA ────────────────────────────────────────────────────
+const D={leadership:{trackName:"Leadership Track",levels:[
+{grade:1,title:"Lead Myself (Developing)",category:"Professional & Administrative",summary:"Building foundational skills and self-management as you grow into your role.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Delivers consistent, dependable output that supports team performance","Delivers accurate, timely work that meets defined standards and supports team outcomes","Meets core KPIs/objectives through consistent execution and attention to detail","Uses data and guidance to make sound day-to-day decisions","Takes ownership of tasks, following through reliably"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Actively builds effectiveness by learning quickly, reflecting, and applying feedback","Demonstrates curiosity and a growth mindset, using challenges to improve","Seeks and responds to feedback to continuously improve performance","Builds understanding of role and business to increase effectiveness"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Completes defined tasks by following processes, standards, and guidance","Organises work effectively to deliver consistently","Identifies issues and escalates appropriately when needed","Solves straightforward problems using basic role knowledge"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Builds trust by demonstrating humility, openness, and willingness to learn","Knows the Macs values and how they are lived through day-to-day behaviour","Understands how their work supports team and company goals"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Supports team delivery by building respectful, cooperative relationships with colleagues","Enables effective working by communicating openly and clearly with others","Contributes to team outcomes through positive day-to-day interactions"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves personal effectiveness by applying new ideas, methods, and AI tools to everyday work","Contributes ideas by identifying small improvements and opportunities for change","Improves by learning and applying new tools, technologies, and ways of working","Adapts ways of working to support company initiatives and best practices"]}},
+di:["Work is inconsistent in quality or timeliness; requires rework or supervision","Struggles to apply standards, processes, or feedback effectively","Focuses on completing tasks but lacks awareness of impact on team or customer outcomes","Requires frequent direction; does not take ownership for delivery or improvement","Communication is limited or unclear, leading to gaps or misunderstandings"]},
+
+{grade:2,title:"Lead Myself (Experienced)",category:"Professional & Administrative",summary:"Operating independently and contributing to team improvement through reliable delivery and knowledge sharing.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Improves efficiency and reliability within their area","Consistently delivers high-quality work independently, maintaining high standards","Resolves routine issues/blockers to keep work on track","Uses data and judgement to make informed decisions","Plans and prioritises effectively to maintain reliable delivery"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Continuously improves performance by applying learning and feedback consistently","Demonstrates resilience and curiosity, using challenges to drive ongoing improvement","Shares knowledge to support team capability and effectiveness","Uses feedback (given and received) to strengthen day-to-day performance"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Handles more complex tasks, adapting approach as needed","Applies standards and judgement to deliver consistent outcomes","Supports others to organise work and improve team productivity"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Reinforces shared purpose by connecting work to team and company goals","Builds trust and openness by sharing feedback, ideas, and learning with others","Lives the Macs values and encourages team-first behaviour"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Improves team outcomes by building stronger working relationships across teams","Handles increasingly complex interactions to support delivery of objectives","Maintains alignment by communicating proactively and avoiding surprises"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves team outcomes by applying new ideas, methods, and AI to enhance work quality","Contributes multiple ideas by identifying and testing improvements within their area","Strengthens capability by adopting and refining new tools, technologies, and processes","Embeds improvements by aligning ways of working to team and company initiatives"]}},
+di:["Delivery is inconsistent without support; struggles to manage workload independently","Reacts to issues rather than planning and prioritising effectively","Makes decisions without fully considering data, context, or impact","Limited initiative in solving problems or improving ways of working","Collaboration is inconsistent, leading to misalignment or delays"]},
+
+{grade:3,title:"Lead Myself (Expert)",category:"Professional & Administrative",summary:"Delivering in complex situations and actively improving team outcomes through expertise and shared learning.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Helps team achieve better outcomes and smarter decisions, not just delivery","Delivers strong results in more complex situations, adapting approach as needed","Uses data, insight, and experience to improve processes and outcomes","Solves problems by evaluating options and applying sound judgement","Contributes improvements that enhance team performance"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Helps others by sharing knowledge and practical support","Translates learning into practical improvements for team or cross-team performance","Provides constructive, timely feedback that strengthens others","Acts as a role model for continuous learning and development"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Delivers work aligned to team priorities, balancing quality, productivity, and risk","Solves complex problems by identifying root causes and choosing effective approaches","Uses checks and controls to ensure consistent, predictable delivery","Improves team efficiency by refining processes and ways of working"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Supports a positive and collaborative team environment","Builds trust through openness, reliability, and respect","Reinforces culture by actively role modelling values","Helps others stay connected to team and company goals"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Improves delivery by building and maintaining strong relationships with customers and stakeholders","Connects teams by acting as a bridge across squads/functions","Builds trust by encouraging open dialogue and psychological safety","Maintains alignment through clear, proactive communication"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves team performance by generating and implementing ideas that enhance processes","Expands impact by helping others adopt better methods, tools, and AI-enabled ways of working","Uses insight and experimentation to refine approaches and improve outcomes","Embeds continuous improvement by sharing learning and scaling effective practices"]}},
+di:["Focuses on execution but does not improve processes or outcomes","Solves problems reactively but does not address root causes","Limited use of data or insight to optimise decisions or performance","Knowledge and expertise are not shared to benefit others","Works in isolation; limited contribution to broader team or cross-team outcomes"]},
+
+{grade:4,title:"Leader of Others",category:"Managerial Leadership",summary:"Delivering results through others, setting direction, and building a capable, engaged team.",
+note:"Squad Leadership may reflect expectations from Grade 4+, depending on seniority.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Converts plans into consistent team-level results","Delivers results through others by setting clear priorities and expectations","Builds accountability to ensure team outcomes meet goals, timelines, and standards","Uses data to identify issues and drive performance improvements","Makes balanced decisions across people, priorities, and delivery needs"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Builds a team with the right skills, roles, and development focus to deliver results","Embeds coaching and feedback through regular 1:1 conversations","Develops individuals through clear goals, feedback, and growth opportunities","Identifies and develops talent, including future successors"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Sets clear priorities and direction, ensuring team delivery aligns to goals","Delegates effectively and monitors progress to maintain performance","Uses measures and controls to track results and avoid surprises","Builds structured problem-solving and ensures compliance with standards","All people management activities are completed consistently and on time"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Delivers team performance by setting clear direction and aligning people to priorities","Drives engagement and results by recognising performance and addressing issues early","Leads change by communicating clearly and helping teams adapt effectively","Builds a strong culture by reinforcing values and addressing behaviours that misalign"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Improves team outcomes by guiding others to build strong, responsive stakeholder relationships","Strengthens collaboration by creating an inclusive, trust-based team environment","Enables better decisions by ensuring transparent communication and early issue escalation","Drives cross-team results by encouraging collaboration across functions"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves team results by creating an environment where ideas and experimentation can thrive","Drives adoption of new approaches by encouraging use of data, technology, and AI","Ensures initiatives are delivered by embedding improvements into team processes","Balances innovation and delivery by prioritising ideas that create real impact"]}},
+di:["Continues to do the work themselves rather than enabling others to deliver","Team lacks clarity on priorities, resulting in inconsistent delivery or missed goals","Avoids or delays addressing performance issues or giving feedback","Limited coaching or development of team members","Team engagement, ownership, or accountability is low or inconsistent"]},
+
+{grade:5,title:"Senior Leader of Others",category:"Managerial Leadership",summary:"Scaling leadership impact across squads and teams, building capability pipelines and driving enterprise-aligned performance.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Drives scalable business performance through aligned execution and proactive risk management","Delivers results aligned to broader business goals across teams or interconnected areas","Anticipates risks and dependencies, taking action to maintain delivery momentum","Uses data to prioritise, forecast, and optimise performance and resources","Aligns goals and execution to improve consistency, efficiency, and business impact"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Builds high-performing teams with strong capability, engagement, and accountability","Develops future capability through coaching, feedback, and succession planning","Embeds continuous learning and development into ways of working","Creates an environment of trust, psychological safety, and growth"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Aligns priorities, structures, and routines to support delivery across teams","Builds systems and controls that improve consistency, quality, and operational efficiency","Proactively manages risks, dependencies, and barriers to delivery","Uses performance insight and metrics to optimise execution and outcomes"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Builds alignment, collaboration, and shared accountability across teams","Drives change and improvement by creating clarity and shared direction","Strengthens leadership capability through coaching and development of others","Reinforces culture and values through consistent leadership behaviours"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Builds trusted relationships across teams, functions, and stakeholders","Aligns stakeholders and communication to support collaboration and shared goals","Expands influence through strong internal networks and partnerships","Builds trust and confidence through transparent communication and collaboration"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Champions experimentation, learning, and continuous improvement across teams","Embeds AI, technology, and new methods into scalable practices","Sponsors improvements and initiatives that create measurable business value","Balances innovation, operational delivery, and long-term impact effectively"]}},
+di:["Focus remains primarily on own team rather than broader organisational impact","Relies on personal leadership rather than scalable systems and capability","Collaboration, alignment, or stakeholder management across teams is inconsistent","Risks, dependencies, and improvement opportunities are managed reactively"]},
+
+{grade:6,title:"Function Leader",category:"Business & Organisational",summary:"Owning a function or major capability, defining standards, and turning people development into a key performance driver.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Makes their function a strong driver of business performance","Owns delivery of a function or major capability, aligned to strategy","Defines standards, KPIs, and ways of working to drive performance","Balances short-term delivery with long-term outcomes","Makes trade-offs across resources, risk, and priorities"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Builds organisational capability by aligning people development with business strategy","Ensures strong succession pipelines and leadership readiness for the future","Integrates development into core business processes and planning","Shapes culture through feedback, learning, and leadership expectations"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Ensures strategy is executed through effective structures, processes, and plans","Builds operating systems that balance cost, quality, and delivery outcomes","Uses data and performance tools to continuously improve execution","Resolves issues with significant operational and strategic impact","Holds leaders accountable for delivering high-quality people practices"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Delivers functional performance by aligning people, culture, and priorities to strategy","Builds a high-performance culture by embedding feedback, accountability, and continuous improvement","Strengthens engagement by maintaining visibility and connection across the function","Develops leadership capability by creating opportunities for growth and knowledge sharing"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Delivers long-term outcomes by building strategic stakeholder and partner relationships","Strengthens organisational performance by aligning leaders across teams and functions","Builds leadership capability by coaching others to develop trust-based relationships","Enables collaboration at scale through transparent and connected ways of working"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Delivers growth by embedding continuous innovation and improvement across the function","Scales successful ideas by identifying, refining, and expanding high-impact innovations","Aligns innovation to strategy by ensuring initiatives support business priorities","Builds a culture of innovation by rewarding learning, experimentation, and calculated risk-taking"]}},
+di:["Focuses on operational delivery but does not shape direction or strategic outcomes","Functional goals and plans are misaligned with broader business priorities","Limited ability to make trade-offs across resources, risk, and long-term outcomes","Weak succession planning or gaps in leadership capability","Seen as a functional expert but not as a strategic leader"]},
+
+{grade:7,title:"Business Leader",category:"Business & Organisational",summary:"Delivering sustainable, enterprise-wide business performance and building a highly connected, collaborative organisation.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Ensures sustainable, enterprise-wide value creation","Delivers sustainable business performance across multiple areas","Aligns priorities and decisions to enterprise strategy and market context","Uses external and internal insight to shape direction and decisions","Makes high-quality decisions in complex, uncertain environments"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Strengthens leadership across the organisation by coaching beyond own area","Embeds development and feedback into culture, strategy, and transformation","Builds diverse, future-ready leadership pipelines that improve year-on-year","Uses leadership insight to shape organisational design and performance"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Aligns teams, resources, and operations to deliver business strategy end-to-end","Establishes operating rhythms and governance that drive accountability and performance","Ensures consistent standards, quality, and collaboration across the organisation","Identifies and resolves systemic issues to balance short and long-term resilience"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Delivers business performance by aligning culture, leadership, and operations to strategy","Builds organisational trust and accountability by ensuring leaders model values consistently","Strengthens engagement and performance by setting clear expectations and reinforcing purpose","Shapes culture by embedding feedback, recognition, and high-performance standards"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Strengthens enterprise performance by building strategic partnerships internally and externally","Shapes culture by championing openness, collaboration, and psychological safety","Aligns people to purpose by using communication and storytelling to connect across the organisation"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Drives enterprise growth by aligning innovation, technology (including AI), and strategy","Expands opportunity by building partnerships to unlock new value","Enables sustained innovation by allocating resources and prioritising high-impact initiatives","Embeds customer-centric innovation by co-creating solutions and learning with partners"]}},
+di:["Optimises for own area rather than enterprise-wide outcomes","Limited collaboration or alignment across functions","Decisions lack external perspective, data, or enterprise context","Fails to anticipate or manage enterprise-level risks and trade-offs","Does not build or sustain a high-performing, aligned leadership team"]},
+
+{grade:8,title:"Enterprise Leader (CEO)",category:"Business & Organisational",summary:"Defining how the business creates long-term value, setting strategic direction, and creating conditions for sustained enterprise success.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Creates the conditions for long-term enterprise success and resilience","Defines how the business creates and sustains long-term value","Sets strategic direction, targets, and operating model","Makes major decisions that shape investment, risk, and growth","Builds confidence with key stakeholders and enables effective decision-making at scale"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Creates a self-sustaining leadership pipeline and learning organisation","Creates a culture where learning, feedback, and growth are embedded organisation-wide","Builds systems that develop leaders at scale and sustain capability over time","Holds leaders accountable for developing future talent and leadership pipelines","Models continuous learning to set the standard for leadership behaviour"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Designs organisational structures, governance, and systems to deliver strategy at scale","Establishes enterprise standards for decision-making, performance, and accountability","Builds control systems that ensure discipline, integrity, and risk management","Provides direction and oversight to continuously improve enterprise performance"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Defines organisational success by setting vision, purpose, and leadership expectations","Builds long-term performance by creating a culture of trust, empowerment, and accountability","Ensures strategic delivery by aligning resources and removing barriers at enterprise level","Develops future leadership by building a sustainable pipeline aligned to values and strategy"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Enables long-term success by building trusted relationships across customers, partners, and external stakeholders","Strengthens enterprise capability by creating networks that enable collaboration at scale","Builds confidence and reputation by establishing trust with senior stakeholders (board, regulators, partners)","Inspires alignment by creating a shared sense of purpose and belonging across the organisation"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Defines how the organisation grows by setting vision for innovation, technology, and AI adoption","Creates long-term advantage by building systems that enable continuous innovation at scale","Ensures focus and impact by setting standards for measuring and prioritising innovation","Strengthens market position by bringing external insight, partnerships, and new opportunities"]}},
+di:["Lacks clear vision or fails to align the organisation around strategy and purpose","Avoids or delays critical, high-stakes decisions","Fails to build trust with key stakeholders (internal or external)","Leadership culture is inconsistent; performance and accountability are not embedded","Does not create conditions for long-term growth, innovation, or sustainability"]}
+]},
+
+specialist:{trackName:"Specialist Track",levels:[
+{grade:1,title:"Specialist Grade 1",category:"Professional & Administrative",summary:"Building core skills and delivering reliable, dependable output as you establish yourself in your role.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Delivers consistent, dependable output that supports team performance","Delivers accurate, timely work that meets defined standards","Meets core KPIs/objectives through consistent execution and attention to detail","Uses data and guidance to make sound day-to-day decisions","Takes ownership of tasks, following through reliably"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Actively builds capability by learning quickly, reflecting, and applying feedback","Demonstrates curiosity and a growth mindset, using challenges to improve","Seeks and responds to feedback to continuously improve performance","Builds understanding of role and business to increase effectiveness"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Completes defined tasks by following processes, standards, and guidance","Organises work effectively to deliver consistently","Identifies issues and escalates appropriately when needed","Solves straightforward problems using basic role knowledge"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Builds trust by demonstrating humility, openness, and willingness to learn","Knows the Macs values and how they are lived through day-to-day behaviour","Understands how their work supports team and company goals"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Supports team delivery by building respectful, cooperative relationships","Enables effective working by communicating openly and clearly with others","Contributes to team outcomes through positive day-to-day interactions"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves personal effectiveness by applying new ideas, methods, and AI tools","Contributes ideas by identifying small improvements and opportunities for change","Improves by learning and applying new tools, technologies, and ways of working","Adapts ways of working to support company initiatives and best practices"]}},
+di:["Work is inconsistent in quality or timeliness; requires rework or supervision","Struggles to apply standards, processes, or feedback effectively","Focuses on completing tasks but lacks awareness of impact on team or customer outcomes","Requires frequent direction; does not take ownership for delivery or improvement","Communication is limited or unclear, leading to gaps or misunderstandings"]},
+
+{grade:2,title:"Specialist Grade 2",category:"Professional & Administrative",summary:"Working independently, improving efficiency, and contributing to team growth through knowledge sharing.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Improves efficiency and reliability within their area","Consistently delivers high-quality work independently","Resolves routine issues/blockers to keep work on track","Uses data and judgement to make informed decisions","Plans and prioritises effectively to maintain reliable delivery"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Continuously improves performance by applying learning and feedback consistently","Demonstrates resilience and curiosity, using challenges to drive ongoing improvement","Shares knowledge to support team capability and effectiveness","Uses feedback (given and received) to strengthen day-to-day performance"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Handles more complex tasks, adapting approach as needed","Applies standards and judgement to deliver consistent outcomes","Supports others to organise work and improve team productivity"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Reinforces shared purpose by connecting work to team and company goals","Builds trust and openness by sharing feedback, ideas, and learning with others","Lives the Macs values and encourages team-first behaviour"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Improves team outcomes by building stronger working relationships across teams","Handles increasingly complex interactions to support delivery of objectives","Maintains alignment by communicating proactively and avoiding surprises"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves team outcomes by applying new ideas, methods, and AI to enhance work quality","Contributes multiple ideas by identifying and testing improvements within their area","Strengthens capability by adopting and refining new tools, technologies, and processes","Embeds improvements by aligning ways of working to team and company initiatives"]}},
+di:["Delivery is inconsistent without support; struggles to manage workload independently","Reacts to issues rather than planning and prioritising effectively","Makes decisions without fully considering data, context, or impact","Limited initiative in solving problems or improving ways of working","Collaboration is inconsistent, leading to misalignment or delays"]},
+
+{grade:3,title:"Specialist Grade 3",category:"Professional & Administrative",summary:"Delivering in complex situations, improving team outcomes, and helping others through expertise and support.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Helps team achieve better outcomes and smarter decisions","Delivers strong results in more complex situations, adapting approach as needed","Uses data, insight, and experience to improve processes and outcomes","Solves problems by evaluating options and applying sound judgement","Contributes improvements that enhance team performance"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Helps others by sharing knowledge and practical support","Translates learning into practical improvements for team or cross-team performance","Provides constructive, timely feedback that strengthens others","Acts as a role model for continuous learning and development"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Delivers work aligned to team priorities, balancing quality, productivity, and risk","Solves complex problems by identifying root causes and choosing effective approaches","Uses checks and controls to ensure consistent, predictable delivery","Improves team efficiency by refining processes and ways of working"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Supports a positive and collaborative team environment","Builds trust through openness, reliability, and respect","Reinforces culture by actively role modelling values","Helps others stay connected to team and company goals"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Improves delivery by building and maintaining strong relationships with customers and stakeholders","Connects teams by acting as a bridge across squads/functions","Builds trust by encouraging open dialogue and psychological safety","Maintains alignment through clear, proactive communication"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves team performance by generating and implementing ideas that enhance processes","Expands impact by helping others adopt better methods, tools, and AI-enabled ways of working","Uses insight and experimentation to refine approaches and improve outcomes","Embeds continuous improvement by sharing learning and scaling effective practices"]}},
+di:["Focuses on execution but does not improve processes or outcomes","Solves problems reactively but does not address root causes","Limited use of data or insight to optimise decisions or performance","Knowledge and expertise are not shared to benefit others","Works in isolation; limited contribution to broader team or cross-team outcomes"]},
+
+{grade:4,title:"Senior Specialist",category:"Technical Leadership",summary:"Driving business outcomes through trusted expertise, shaping standards, and building specialist capability through coaching and knowledge leadership.",
+note:"Squad Leadership may reflect expectations from Grade 4+, depending on seniority.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Improves business outcomes through trusted expertise, quality, and informed decision-making","Delivers high-quality specialist work, advice, or services aligned to business needs","Shapes standards, methods, and quality expectations within their domain","Uses expertise, evidence, and data to guide decisions and avoid costly mistakes","Ensures work aligns with business goals and recognised best practice"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Coaches and mentors others within their area of expertise","Shares tools, frameworks, and specialist knowledge to improve capability","Provides candid, constructive feedback that raises quality and standards","Supports peers, juniors, and managers to strengthen domain expertise"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Establishes practical frameworks, templates, and playbooks that improve consistency","Partners with leaders to prioritise work and clarify specialist requirements","Ensures specialist decisions are robust, informed, and aligned to business needs","Improves methods, tools, and systems within the domain"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Influences without authority through credibility and specialist expertise","Translates business goals into practical domain guidance and implications","Builds collaboration across teams and functions to improve outcomes","Role models curiosity, learning, humility, and professionalism"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Builds trusted relationships across teams, tribes, and support functions","Acts as a connector, bringing people together to solve specialist challenges","Maintains strong stakeholder relationships internally and externally","Contributes specialist insight to broader organisational discussions"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Improves methods, tools, systems, or processes within the domain","Generates ideas and enhancements that improve performance or customer outcomes","Shares external insight, trends, and learning to strengthen organisational capability","Encourages experimentation and adoption of better specialist practices"]}},
+di:["Expertise is applied narrowly with limited broader business impact","Relies on personal delivery rather than enabling capability in others","Specialist guidance lacks consistency, influence, or practical application","Limited collaboration or stakeholder engagement outside immediate area"]},
+
+{grade:5,title:"Principal Specialist",category:"Technical Leadership",summary:"Shaping enterprise-wide strategy, driving innovation at scale, and acting as a trusted thought leader and cultural ambassador.",
+note:"To progress beyond this level, a move to the Leadership Track is required.",
+competencies:{
+businessResults:{title:"Business Results",tl:"We deliver measurable business outcomes and performance.",b:["Drives strategic business outcomes through specialist leadership and systems thinking","Shapes long-term frameworks, standards, and strategic direction within the discipline","Uses expertise, data, and insight to guide high-impact business decisions and trade-offs","Leads improvements that strengthen business performance, efficiency, or customer outcomes","Designs scalable systems and approaches that support sustainable growth"]},
+peopleDevelopment:{title:"People Development",tl:"We build capability and performance through development, feedback, and continuous learning.",b:["Coaches senior specialists, leaders, and high-performing team members","Facilitates learning across tribes/squads, not just within teams","Role models continuous learning, curiosity, and high professional standards"]},
+operationalExcellence:{title:"Operational Excellence",tl:"We deliver results at scale through structured execution and operational discipline.",b:["Ensures specialist practices and frameworks scale effectively with business growth","Solves structural or systemic challenges across teams, tribes, or functions","Aligns specialist priorities with business strategy and future capability needs","Leads or sponsors enterprise-level initiatives and operational improvements"]},
+leadership:{title:"Leadership",tl:"We enable others to achieve high performance together.",b:["Influences senior leaders and strategic direction through expertise and insight","Builds alignment around long-term priorities, standards, and future needs","Encourages systems thinking, collaboration, and enterprise mindset across the organisation","Acts as a visible role model, thought leader, and cultural ambassador"]},
+relationships:{title:"Relationships",tl:"We build trusted relationships and networks that drive outcomes.",b:["Builds trusted relationships across tribes, functions, markets, and leadership groups","Acts as a strategic advisor to senior leaders and key stakeholders","Creates partnerships internally and externally to strengthen organisational capability","Strengthens organisational credibility and reputation through thought leadership"]},
+growthAndInnovation:{title:"Growth & Innovation",tl:"We create growth through innovation, improvement, and AI-enabled change.",b:["Identifies future trends and prepares the organisation for emerging opportunities and risks","Sponsors experimentation, learning, and continuous improvement at scale","Drives innovations that materially improve business or customer outcomes","Shapes the innovation agenda and future direction for the discipline"]}},
+di:["Expertise remains functional or operational rather than strategic or enterprise-focused","Influence is limited to direct teams or specialist peers","Systems, standards, or capability approaches do not scale effectively","Limited impact on organisational direction, innovation, or future capability","Focuses on solving specialist problems rather than shaping broader business outcomes"]}
+]}};
+
+const CM={
+  businessResults:{k:"br",icon:"📊",color:"#3b82f6",bg:"#eff6ff"},
+  peopleDevelopment:{k:"pd",icon:"🌱",color:"#22c55e",bg:"#f0fdf4"},
+  operationalExcellence:{k:"oe",icon:"⚙️",color:"#8b5cf6",bg:"#f5f3ff"},
+  leadership:{k:"ldr",icon:"🎯",color:"#f59e0b",bg:"#fffbeb"},
+  relationships:{k:"rel",icon:"🤝",color:"#f43f5e",bg:"#fff1f2"},
+  growthAndInnovation:{k:"gi",icon:"💡",color:"#06b6d4",bg:"#ecfeff"}
+};
+
+// ── STATE ────────────────────────────────────────────────────
+let S={track:'leadership',grade:1,view:'home',chat:[],compareA:{t:'leadership',g:1},compareB:{t:'leadership',g:2}};
+
+// ── INIT ─────────────────────────────────────────────────────
+function init(){renderGL();showView('home');const th=localStorage.getItem('macs_th');if(th==='dark')document.documentElement.setAttribute('data-theme','dark');}
+function toggleTheme(){const d=document.documentElement.getAttribute('data-theme')==='dark';d?(document.documentElement.removeAttribute('data-theme'),localStorage.setItem('macs_th','light')):(document.documentElement.setAttribute('data-theme','dark'),localStorage.setItem('macs_th','dark'));}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+
+// ── TRACK / GRADE ────────────────────────────────────────────
+function setTrack(t){S.track=t;S.grade=1;document.getElementById('btnL').className='track-btn'+(t==='leadership'?' active-l':'');document.getElementById('btnS').className='track-btn'+(t==='specialist'?' active-s':'');renderGL();showGrade(1);}
+
+function renderGL(){const tr=D[S.track];document.getElementById('gradeList').innerHTML=tr.levels.map(l=>{const sel=S.grade===l.grade&&S.view==='grade';return`<div class="grade-item${sel?' sel-'+S.track[0]:''}" onclick="showGrade(${l.grade})"><div class="grade-badge gb-${S.track[0]}">G${l.grade}</div><div class="grade-info"><div class="grade-title">${l.title}</div><div class="grade-cat">${l.category}</div></div></div>`;}).join('');}
+
+function showGrade(g){S.grade=g;S.view='grade';renderGL();clearNavActive();setBc(D[S.track].trackName,D[S.track].levels[g-1].title);renderGradeView();closeSidebar();}
+
+function setBc(a,b){const e=document.getElementById('breadcrumb');e.innerHTML=b?`${a} <span style="color:var(--text3)">›</span> <span>${b}</span>`:`<span>${a}</span>`;}
+
+function showView(v){S.view=v;clearGradeSel();clearNavActive();const n=document.getElementById('nav-'+v);if(n)n.classList.add('active');const titles={home:'Home',coach:'Career Coach',compare:'Compare Levels',goals:'Goal Setting',manager:'Manager Toolkit',progression:'Career Path'};setBc(titles[v]||v);({home:renderHome,coach:renderCoach,compare:renderCompare,goals:renderGoals,manager:renderManager,progression:renderProgression})[v]?.();closeSidebar();}
+
+function clearGradeSel(){document.querySelectorAll('.grade-item').forEach(e=>e.classList.remove('sel-l','sel-s'));}
+function clearNavActive(){document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));}
+
+// ── HOME ─────────────────────────────────────────────────────
+function renderHome(){set(`
+<div class="hero">
+  <div class="hero-label">🌿 Macs People & Development</div>
+  <h1>Your Career,<br>Your Direction.</h1>
+  <p>Explore competency frameworks, understand what great looks like at every level, and take ownership of your growth with coaching and goal-setting tools.</p>
+  <div class="hero-actions">
+    <button class="btn btn-green" onclick="showGrade(1)">🎯 Leadership Track</button>
+    <button class="btn btn-purple" onclick="setTrack('specialist')">⚡ Specialist Track</button>
+    <button class="btn btn-ghost" onclick="showView('coach')">🤖 Career Coach</button>
+  </div>
+</div>
+<div style="margin-bottom:12px"><h2 style="font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:-0.3px">What would you like to do?</h2></div>
+<div class="cards-grid">
+  <div class="card" onclick="showView('coach')"><span class="card-icon">🤖</span><h3>Career Coach</h3><p>AI-powered coaching. Explore your strengths, identify gaps, and get personalised development advice.</p></div>
+  <div class="card" onclick="showView('compare')"><span class="card-icon">⚖️</span><h3>Compare Levels</h3><p>View two grade levels side by side across all competencies. Understand exactly what progression looks like.</p></div>
+  <div class="card" onclick="showView('goals')"><span class="card-icon">🎯</span><h3>Goal Setting</h3><p>Structured development goals, learning areas, and example projects tailored to your grade.</p></div>
+  <div class="card" onclick="showView('manager')"><span class="card-icon">🧰</span><h3>Manager Toolkit</h3><p>Guided coaching prompts, conversation starters, and progression planning tools for people managers.</p></div>
+  <div class="card" onclick="showView('progression')"><span class="card-icon">📈</span><h3>Career Path</h3><p>See the full journey from Grade 1 to the top and plan your path forward.</p></div>
+  <div class="card" onclick="showGrade(S.grade)"><span class="card-icon">📋</span><h3>My Framework</h3><p>Jump to your current grade and explore the competencies and behaviours that define success.</p></div>
+</div>`);}
+
+// ── GRADE VIEW ───────────────────────────────────────────────
+function renderGradeView(){
+  const tr=D[S.track];const lv=tr.levels[S.grade-1];const isL=S.track==='leadership';const max=tr.levels.length;
+  const comps=Object.entries(lv.competencies).map(([ck,c])=>{const m=CM[ck];return`
+<div class="comp-card c-${m.k}">
+  <div class="comp-hdr" onclick="toggleC('${ck}${S.grade}')">
+    <div class="comp-ico i-${m.k}">${m.icon}</div>
+    <div class="comp-title-wrap"><h4>${c.title}</h4><p>${c.tl}</p></div>
+    <span class="comp-chev open" id="chev-${ck}${S.grade}">▾</span>
+  </div>
+  <div class="comp-body open" id="cb-${ck}${S.grade}">
+    <ul class="blist">${c.b.map(b=>`<li class="bitem"><span class="bdot d-${m.k}"></span>${b}</li>`).join('')}</ul>
+  </div>
+</div>`}).join('');
+  set(`
+<div class="grade-header">
+  <div class="grade-num g${isL?'l':'s'}">G${lv.grade}</div>
+  <div class="grade-header-info">
+    <div class="track-pill pill-${isL?'l':'s'}">${isL?'👔 Leadership':'⚡ Specialist'} Track</div>
+    <h2>${lv.title}</h2>
+    <p class="grade-summary">${lv.summary}</p>
+  </div>
+  <div class="nav-grade-btns">
+    <button class="ngb" onclick="showGrade(${S.grade-1})" ${S.grade<=1?'disabled':''}>← Prev</button>
+    <button class="ngb" onclick="showGrade(${S.grade+1})" ${S.grade>=max?'disabled':''}>Next →</button>
+  </div>
+</div>
+${lv.note?`<div class="note-box">ℹ️ ${lv.note}</div>`:''}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+  <h3 style="font-size:16px;font-weight:600">Core Competencies</h3>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="toggleAllC(${S.grade},true)">Expand All</button>
+    <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="toggleAllC(${S.grade},false)">Collapse All</button>
+    <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="showView('coach')">🤖 Get Coaching</button>
+  </div>
+</div>
+<div class="comp-grid">${comps}</div>
+<div class="dev-box">
+  <div class="dev-ttl">⚠️ Signs you need to develop further at this level</div>
+  ${lv.di.map(d=>`<div class="dev-item">${d}</div>`).join('')}
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn btn-ghost" onclick="showView('goals')">🎯 Development Goals</button>
+  <button class="btn btn-ghost" onclick="showView('compare')">⚖️ Compare Levels</button>
+  ${S.grade<max?`<button class="btn btn-ghost" onclick="showGrade(${S.grade+1})">→ Grade ${S.grade+1}</button>`:''}
+</div>`);}
+
+function toggleC(id){const b=document.getElementById('cb-'+id);const c=document.getElementById('chev-'+id);if(!b)return;const o=b.classList.contains('open');b.classList.toggle('open',!o);c.classList.toggle('open',!o);}
+function toggleAllC(g,open){Object.keys(CM).forEach(k=>{const b=document.getElementById('cb-'+k+g);const c=document.getElementById('chev-'+k+g);if(b){b.classList.toggle('open',open);c.classList.toggle('open',open);}});}
+
+// ── COMPARE ──────────────────────────────────────────────────
+function renderCompare(){
+  const mkOpts=(sel)=>['leadership','specialist'].map(t=>D[t].levels.map(l=>`<option value="${t}:${l.grade}" ${sel.t===t&&sel.g===l.grade?'selected':''}>${t==='leadership'?'Leadership':'Specialist'} G${l.grade}: ${l.title}</option>`).join('')).join('');
+  set(`
+<div class="section-hdr"><h2>Compare Levels</h2><p>Select two levels to compare side by side across all competency dimensions.</p></div>
+<div class="compare-controls">
+  <div class="sel-wrap"><select onchange="updCA(this.value)">${mkOpts(S.compareA)}</select><span class="sel-arr">▾</span></div>
+  <span class="cmp-vs">vs</span>
+  <div class="sel-wrap"><select onchange="updCB(this.value)">${mkOpts(S.compareB)}</select><span class="sel-arr">▾</span></div>
+</div>
+<div id="cmpTbl"></div>`);
+  renderCmpTbl();}
+
+function updCA(v){const[t,g]=v.split(':');S.compareA={t,g:+g};renderCmpTbl();}
+function updCB(v){const[t,g]=v.split(':');S.compareB={t,g:+g};renderCmpTbl();}
+function renderCmpTbl(){
+  const lA=D[S.compareA.t].levels[S.compareA.g-1];const lB=D[S.compareB.t].levels[S.compareB.g-1];
+  const cA=S.compareA.t==='leadership'?'var(--leadership)':'var(--specialist)';const cB=S.compareB.t==='leadership'?'var(--leadership)':'var(--specialist)';
+  let rows=`<div class="cmp-row hdr"><div class="cmp-cell lbl">Competency</div>
+    <div class="cmp-cell" style="color:${cA};font-weight:700">${lA.title}<br><span style="font-size:10.5px;opacity:0.7">${D[S.compareA.t].trackName} G${S.compareA.g}</span></div>
+    <div class="cmp-cell" style="color:${cB};font-weight:700">${lB.title}<br><span style="font-size:10.5px;opacity:0.7">${D[S.compareB.t].trackName} G${S.compareB.g}</span></div></div>`;
+  for(const[k,m]of Object.entries(CM)){const cA2=lA.competencies[k];const cB2=lB.competencies[k];if(!cA2||!cB2)continue;
+    rows+=`<div class="cmp-row"><div class="cmp-cell lbl">${m.icon} ${cA2.title}</div>
+    <div class="cmp-cell"><ul>${cA2.b.map(b=>`<li>${b}</li>`).join('')}</ul></div>
+    <div class="cmp-cell"><ul>${cB2.b.map(b=>`<li>${b}</li>`).join('')}</ul></div></div>`;}
+  document.getElementById('cmpTbl').innerHTML=`<div class="compare-table">${rows}</div>`;}
+
+// ── GOALS ────────────────────────────────────────────────────
+function renderGoals(){
+  const isL=S.track==='leadership';const lv=D[S.track].levels[S.grade-1];
+  const gOpts=D[S.track].levels.map(l=>`<option value="${l.grade}" ${l.grade===S.grade?'selected':''}>${isL?'Leadership':'Specialist'} G${l.grade}: ${l.title}</option>`).join('');
+  const goals=[
+    {ico:'📚',title:'Learning Focus Areas',items:getLF(isL,S.grade)},
+    {ico:'🏗️',title:'Example Development Projects',items:getProj(isL,S.grade)},
+    {ico:'💬',title:'Manager Coaching Prompts',items:getMgr(S.grade)},
+    {ico:'🪞',title:'Self-Reflection Questions',items:getSR(S.grade)},
+    {ico:'🚀',title:'Progression Actions',items:getPA(isL,S.grade)},
+    {ico:'⭐',title:'Key Behaviours to Demonstrate',items:Object.values(lv.competencies).map(c=>c.b[0]).slice(0,5)}
+  ];
+  set(`
+<div class="section-hdr"><h2>Goal Setting & Development</h2><p>Practical goals, learning areas, and coaching prompts tailored to each grade.</p></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap">
+  <div class="sel-wrap" style="min-width:280px"><select onchange="S.grade=+this.value;renderGoals()">${gOpts}</select><span class="sel-arr">▾</span></div>
+  <button class="btn ${isL?'btn-green':'btn-ghost'}" onclick="S.track='leadership';S.grade=1;renderGoals()">👔 Leadership</button>
+  <button class="btn ${!isL?'btn-purple':'btn-ghost'}" onclick="S.track='specialist';S.grade=1;renderGoals()">⚡ Specialist</button>
+</div>
+<div class="goals-grid">${goals.map(g=>`<div class="goal-card"><div class="goal-card-ico">${g.ico}</div><h4>${g.title}</h4><ul class="gitems">${g.items.map(i=>`<li class="gitem">${i}</li>`).join('')}</ul></div>`).join('')}</div>`);}
+
+function getLF(isL,g){const a=[["Role fundamentals, company values, and personal effectiveness tools","Communication and planning skills, building confidence in your role"],["Independent delivery, stakeholder communication, process improvement basics","Decision-making frameworks, feedback skills, building domain expertise"],["Complex problem solving, data-driven thinking, cross-functional collaboration","Mentoring skills, continuous improvement, influence without authority"],["People management fundamentals, delegation, coaching and feedback skills","Setting direction, building team accountability, performance management"],["Senior leadership, strategic thinking, talent pipeline development","Scaling teams, change leadership, stakeholder management at senior level"],["Functional strategy, business acumen, trade-off decision making","Succession planning, culture shaping, executive stakeholder engagement"],["Enterprise strategy, board-level communication, transformation leadership","External market awareness, enterprise risk, building long-term value"],["Setting vision, CEO-level stakeholder management, investor relations","Building enduring culture, leading through ambiguity at scale"]];return a[Math.min(g-1,a.length-1)];}
+function getProj(isL,g){const a=isL?[["Own a process improvement in your team","Complete a stretch assignment in a new area","Deliver a project end-to-end independently"],["Lead a small cross-team initiative","Produce a structured report or recommendation","Mentor a junior colleague informally"],["Drive a team efficiency project","Create a playbook or best practice guide","Present insights or improvements to leadership"],["Own a team performance improvement initiative","Build a team development plan","Lead a cross-functional project or workstream"],["Develop and implement a succession plan","Own a major change management initiative","Build a multi-team performance framework"],["Define and implement a new functional strategy","Lead an enterprise capability programme","Create a leadership development initiative"],["Lead a business transformation across multiple areas","Own enterprise-wide governance framework","Drive a strategic partnership initiative"],["Set and communicate company-wide strategic direction","Lead an enterprise transformation decision","Shape the future leadership pipeline for the organisation"]]:
+[["Document a process or how-to guide for your team","Complete a training programme in your specialist area","Shadow a more senior specialist"],["Create a knowledge base article or FAQ for your domain","Lead a small improvement initiative","Present your work and learnings to your team"],["Develop a specialist framework or template others can use","Run a lunch-and-learn on a key topic","Identify and implement a cross-team process improvement"],["Create a domain playbook used across squads/teams","Mentor 2-3 junior specialists","Lead a specialist community of practice"],["Develop and publish thought leadership in your field","Lead a cross-organisational specialist programme","Shape the specialist hiring or development strategy"]];return a[Math.min(g-1,a.length-1)];}
+function getMgr(g){const a=[["What does success look like for you in the next 3 months?","What's one area where you'd like more challenge or stretch?","How are you finding the balance between delivery and learning?"],["Where are you feeling most confident in your work?","What support do you need to work more independently?","How are you approaching feedback – giving and receiving?"],["What problems are you solving, and how are you approaching them?","Are you sharing knowledge and expertise with others?","What would you like to take more ownership of?"],["How are you developing your team's capability?","What's your team's biggest performance challenge right now?","How are you coaching vs doing?"],["How are you thinking about succession in your team?","What's your biggest challenge scaling your impact?","How are you developing other leaders?"],["How are your functional goals connected to business strategy?","What trade-offs have you made recently, and how did you approach them?","How are you building succession for key roles?"],["How are you thinking about enterprise-wide impact?","What external trends are shaping your strategic decisions?","How are you aligning leaders across your business areas?"],["What is your vision for the organisation over the next 3 years?","How are you preparing the leadership pipeline for the future?","How are you maintaining stakeholder confidence at the highest level?"]];return a[Math.min(g-1,a.length-1)];}
+function getSR(g){const a=[["Am I consistently delivering to the standard expected?","Am I seeking feedback and acting on it?","Am I taking ownership of my work and development?"],["Am I working independently without requiring constant guidance?","Am I contributing to team knowledge and capability?","Am I planning and prioritising effectively?"],["Am I driving improvements, not just completing tasks?","Am I sharing my expertise to help others grow?","Am I making decisions based on data and sound judgement?"],["Am I truly leading through others, not just doing the work myself?","Am I having regular, quality 1:1 conversations?","Am I recognising performance and addressing issues early?"],["Am I building scalable systems, not just personal relationships?","Am I developing future leaders, not just high performers?","Am I thinking across teams, not just my own?"],["Is my function aligned to the broader business strategy?","Am I making bold trade-off decisions with confidence?","Am I investing in the right succession pipeline?"],["Am I thinking enterprise-first, not just in my area?","Am I using external insight to inform strategic decisions?","Am I enabling my leadership team to perform independently?"],["Am I setting a clear and compelling vision?","Am I making the high-stakes decisions only I can make?","Am I creating conditions for the next generation of leadership?"]];return a[Math.min(g-1,a.length-1)];}
+function getPA(isL,g){const max=isL?8:5;if(g>=max)return["You've reached the top of this track","Focus on sustaining excellence and developing those around you",isL?"Shape the organisation's long-term future":"Consider a move to the Leadership Track for further progression"];const next=D[isL?'leadership':'specialist'].levels[g];const fb=Object.values(next.competencies)[0].b[0];return[`Understand Grade ${g+1} expectations: "${next.title}"`,`Demonstrate: "${fb}"`,`Discuss progression readiness with your manager in your next 1:1`,`Identify a stretch project that shows Grade ${g+1} behaviours`];}
+
+// ── COACH ────────────────────────────────────────────────────
+function renderCoach(){
+  const mkOpts=()=>['leadership','specialist'].map(t=>D[t].levels.map(l=>`<option value="${t}:${l.grade}" ${S.track===t&&S.grade===l.grade?'selected':''}>${t==='leadership'?'Leadership':'Specialist'} G${l.grade}: ${l.title}</option>`).join('')).join('');
+  set(`
+<div class="section-hdr" style="margin-bottom:18px"><h2>Career Coach</h2><p>Your AI-powered career development assistant. Ask anything about your role, progression, or development plan.</p></div>
+<div class="coach-layout">
+  <div class="coach-chat">
+    <div class="chat-hdr">
+      <div class="chat-av">🤖</div>
+      <div class="chat-hdr-info"><h3>Career Coach</h3><p>Powered by Macs Career Framework</p></div>
+      <div class="online-dot"></div>
+    </div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-inp-area">
+      <div class="quick-prompts">
+        <button class="qbtn" onclick="sq('What should I focus on to progress to the next level?')">Next level focus</button>
+        <button class="qbtn" onclick="sq('What does great look like at my current level?')">What does great look like?</button>
+        <button class="qbtn" onclick="sq('Help me prepare for a promotion conversation')">Promotion prep</button>
+        <button class="qbtn" onclick="sq('What are the signs I might be underperforming?')">Check my gaps</button>
+      </div>
+      <div class="chat-inp-row">
+        <textarea class="chat-inp" id="chatInp" placeholder="Ask about your career, progression, strengths, development…" rows="1" onkeydown="ck(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="coach-aside">
+    <div class="ctx-card">
+      <h3>🎛️ Your Context</h3>
+      <div class="ctx-lbl" style="margin-bottom:6px">Current Level</div>
+      <div class="sel-wrap"><select onchange="updCoachCtx(this.value)">${mkOpts()}</select><span class="sel-arr">▾</span></div>
+    </div>
+    <div class="ctx-card">
+      <h3>🎯 Quick Topics</h3>
+      ${['Understand my current level','Identify my growth areas','Prepare for a performance review','Plan for promotion','Reflect on strengths and gaps','Get example projects','Manager coaching tips'].map(t=>`<button class="prompt-pill" onclick="sq('${t}')">${t}</button>`).join('')}
+    </div>
+  </div>
+</div>`);
+  if(S.chat.length===0)aiMsg(`Hi! I'm your Macs Career Coach. I'm here to help you explore the framework, understand your development, and plan your next steps.\n\nYou're currently looking at **${D[S.track].levels[S.grade-1].title}** on the **${D[S.track].trackName}**.\n\nWhat would you like to explore today?`);
+  else S.chat.forEach(m=>m.role==='user'?userMsg(m.content):aiMsg(m.content));}
+
+function updCoachCtx(v){const[t,g]=v.split(':');S.track=t;S.grade=+g;renderGL();}
+function ck(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function sq(m){document.getElementById('chatInp').value=m;sendChat();}
+
+async function sendChat(){
+  const inp=document.getElementById('chatInp');const msg=inp.value.trim();if(!msg)return;
+  inp.value='';S.chat.push({role:'user',content:msg});userMsg(msg);
+  document.getElementById('sendBtn').disabled=true;showTyping();
+  const lv=D[S.track].levels[S.grade-1];
+  const cs=Object.entries(lv.competencies).map(([k,c])=>`${c.title}: ${c.b.slice(0,2).join('; ')}`).join('\n');
+  const di=lv.di.slice(0,3).join('; ');
+  const sys=`You are a warm, practical career development coach for Macs, helping employees understand and grow within the Macs Career Framework.
+Current user level: ${lv.title} (Grade ${S.grade}) on the ${D[S.track].trackName}.
+Key competencies:\n${cs}
+Development indicators: ${di}
+${S.grade<D[S.track].levels.length?`Next level: ${D[S.track].levels[S.grade].title}`:'This is the top level.'}
+Role: Give specific, actionable, encouraging coaching advice rooted in the framework. Be concise but insightful. Reference specific competencies when relevant. Use bullet points for lists. Keep responses under 200 words unless topic requires more depth. Always end with a follow-up question or next step.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:S.chat.map(m=>({role:m.role,content:m.content}))})});
+    const d=await r.json();hideTyping();
+    const reply=d.content?.[0]?.text||"Sorry, I couldn't generate a response right now.";
+    S.chat.push({role:'assistant',content:reply});aiMsg(reply);
+  }catch(e){
+    hideTyping();const fb=fallback(msg,lv);S.chat.push({role:'assistant',content:fb});aiMsg(fb);
+  }
+  document.getElementById('sendBtn').disabled=false;}
+
+function fallback(msg,lv){
+  const m=msg.toLowerCase();const c=Object.values(lv.competencies);
+  if(m.includes('next level')||m.includes('progress')||m.includes('promot')){
+    const max=D[S.track].levels.length;if(S.grade>=max)return`You're at the top of the ${D[S.track].trackName}! Focus on sustaining excellence and developing those around you. What aspect of your role would you like to deepen?`;
+    const nx=D[S.track].levels[S.grade];return`To progress to **${nx.title}**, the key shift is demonstrating broader impact. Start with: *"${Object.values(nx.competencies)[0].b[0]}"*\n\nDiscuss readiness with your manager. Which area would you most like to develop first?`;}
+  if(m.includes('great')||m.includes('success')||m.includes('look like'))return`At **${lv.title}**, great performance means: ${c[0].b[0].toLowerCase()}.\n\nConsistency is key – showing up with the same standards every day builds the trust that opens doors. What feels most natural to you right now?`;
+  if(m.includes('gap')||m.includes('develop')||m.includes('underperform'))return`A key indicator at this level is: *"${lv.di[0]}"*\n\nHonest self-reflection about where this shows up is the first step. Which of these resonates with you?`;
+  return`That's a great question about your development at **${lv.title}**. The core focus here is: *"${c[0].b[0]}"*\n\nReflect on one specific situation where you've demonstrated this recently – that concrete evidence builds a compelling progression case.\n\nWhat specific situation would you like to think through?`;}
+
+function userMsg(t){const m=document.getElementById('chatMsgs');if(!m)return;m.innerHTML+=`<div class="msg user"><div class="msg-av usr">👤</div><div class="msg-bubble">${esc(t)}</div></div>`;m.scrollTop=m.scrollHeight;}
+function aiMsg(t){const m=document.getElementById('chatMsgs');if(!m)return;m.innerHTML+=`<div class="msg ai"><div class="msg-av ai">🤖</div><div class="msg-bubble">${fmt(t)}</div></div>`;m.scrollTop=m.scrollHeight;}
+function showTyping(){const m=document.getElementById('chatMsgs');if(!m)return;m.innerHTML+=`<div class="msg ai" id="typMsg"><div class="msg-av ai">🤖</div><div class="typing-ind"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;m.scrollTop=m.scrollHeight;}
+function hideTyping(){document.getElementById('typMsg')?.remove();}
+function fmt(t){t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');t=t.replace(/\*(.*?)\*/g,'<em>$1</em>');t=t.replace(/^[•\-] (.+)$/gm,'<li>$1</li>');t=t.replace(/(<li>.*<\/li>)+/gs,'<ul>$&</ul>');t=t.replace(/\n\n/g,'<br><br>');t=t.replace(/\n(?!<)/g,'<br>');return t;}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── MANAGER TOOLKIT ──────────────────────────────────────────
+function renderManager(){set(`
+<div class="section-hdr"><h2>Manager Toolkit</h2><p>Coaching prompts, conversation starters, and development planning tools to support great career conversations.</p></div>
+<div class="tabs">
+  <button class="tab active" onclick="mgTab('conv',this)">💬 Career Conversations</button>
+  <button class="tab" onclick="mgTab('ready',this)">✅ Readiness Signals</button>
+  <button class="tab" onclick="mgTab('plan',this)">📋 Development Planning</button>
+</div>
+<div id="mgTabContent"></div>`);
+renderMgTab('conv');}
+
+function mgTab(t,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMgTab(t);}
+
+function renderMgTab(t){const el=document.getElementById('mgTabContent');if(!el)return;
+if(t==='conv'){
+  const cards=[
+    {ico:'🌱',bg:'#f0fdf4',title:'Opening a Career Conversation',desc:'Start a meaningful, forward-looking dialogue.',prompts:["What aspects of your role energise you most right now?","Where do you feel you're having the most impact?","What would you like to be doing more of?","If you could change one thing about how you work, what would it be?","Where do you want to be in 12 months – what would feel like success?"]},
+    {ico:'📊',bg:'#eff6ff',title:'Exploring Strengths & Performance',desc:'Help your team member see their strengths and growth areas clearly.',prompts:["Tell me about a recent win – what made it successful?","What feedback have you received recently that resonated with you?","Where do you feel most confident in your role?","What skills or approaches are you most proud of developing?","How would your team describe your working style?"]},
+    {ico:'🎯',bg:'#fffbeb',title:'Discussing Development Goals',desc:'Turn aspirations into concrete, actionable plans.',prompts:["What skill or behaviour would make the biggest difference to your impact?","What does success look like at the next level for you?","What's one thing you want to stretch into over the next 6 months?","What support do you need from me to achieve your goals?","What project or opportunity would help you demonstrate growth?"]},
+    {ico:'⬆️',bg:'#f5f3ff',title:'Progression & Readiness',desc:'Prepare your team member for the next stage.',prompts:["What evidence do you have that you're operating at the next level?","What feedback have others given about your readiness?","What's the one capability you most need to build before your next move?","How are you building your visibility beyond our team?","What risks or concerns would you want to address before progressing?"]},
+    {ico:'⚠️',bg:'#fff8f5',title:'Addressing Underperformance',desc:'Approach with care, clarity, and a focus on support.',prompts:["I want to talk about some patterns I've noticed – can we explore them together?","What obstacles or challenges are getting in the way of your delivery?","Where do you feel you need more support or clarity?","Let's look at what great looks like at this level and discuss where you are against it.","What would help you get back on track – what do you need from me?"]},
+    {ico:'🔄',bg:'#ecfeff',title:'Regular 1:1 Check-ins',desc:'Keep development conversations alive every session.',prompts:["What progress have you made against your development goals this fortnight?","Is there anything that's blocking you that I can help remove?","What's one thing you've learned recently that's changed how you work?","How are you feeling about your workload and priorities?","What are you most proud of since we last spoke?"]}
+  ];
+  el.innerHTML=`<div class="toolkit-grid">${cards.map(c=>`<div class="tk-card"><div class="tk-head"><div class="tk-ico" style="background:${c.bg}">${c.ico}</div><h4>${c.title}</h4></div><p class="tk-desc">${c.desc}</p><ul class="prompt-list">${c.prompts.map(p=>`<li class="prompt-item" onclick="cp('${p.replace(/'/g,"\\'")}')">  ${p}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}else if(t==='ready'){
+  el.innerHTML=`<div class="section-hdr"><h2 style="font-size:22px">Progression Readiness Signals</h2><p>Assess whether a team member is ready to progress to the next level.</p></div>
+${[['Green — Ready Now','#22c55e','#f0fdf4',["Consistently operating at expectations of current grade across all competencies","Demonstrating behaviours of the next grade in at least 2-3 areas","Evidence of impact beyond their immediate role","Actively seeking stretch and taking ownership of development","Positive feedback from peers and stakeholders","Strong performance track record over sustained period (6+ months)"]],
+['Amber — Nearly Ready','#f59e0b','#fffbeb',["Strong performance in most areas, with 1-2 competency gaps remaining","Starting to show next-level behaviours in some areas","Good development trajectory and learning speed","Some evidence of wider impact but not yet consistent","Needs a specific stretch project or experience to close the gap","Could be ready within 3-6 months with focused development"]],
+['Red — Needs Development','#ef4444','#fff1f2',["Still building consistency at current grade level","Performance is variable or has not been sustained over time","Limited evidence of behaviours expected at current grade","Development plan in place, but gaps remain significant","May need to address performance before focusing on progression","Further 6-12 months of development needed before reassessment"]]
+].map(([s,col,bg,items])=>`<div style="background:${bg};border:1px solid ${col}30;border-radius:var(--radius);padding:18px;margin-bottom:14px"><div style="font-weight:700;color:${col};margin-bottom:10px;font-size:14.5px">${s}</div><ul style="list-style:none">${items.map(i=>`<li style="padding:4px 0;font-size:13px;display:flex;gap:7px;align-items:flex-start"><span style="color:${col}">✓</span>${i}</li>`).join('')}</ul></div>`).join('')}`;
+}else{
+  el.innerHTML=`<div class="section-hdr"><h2 style="font-size:22px">Development Plan Builder</h2><p>A structured template to co-create development plans with your team members.</p></div>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:680px">
+${[['Team Member Name','e.g. Alex Smith'],['Current Grade','e.g. Leadership Grade 3'],['Target Grade / Aspiration','e.g. Leadership Grade 4 within 12 months'],['Top 2-3 Strengths to Leverage','e.g. Strong delivery, great with stakeholders...'],['Key Development Areas','e.g. Delegating effectively, building team accountability...'],['Development Actions (What / By When)','e.g. Lead a cross-team project by Q3, complete coaching course...'],['Success Indicators','e.g. Team delivering independently, positive 360 feedback...'],['Manager Support Needed','e.g. Introductions to senior stakeholders, stretch assignment...'],['Review Date','e.g. 3 months from today']].map(([l,p])=>`<div style="margin-bottom:13px"><label style="display:block;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:4px">${l}</label><textarea style="width:100%;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);resize:vertical;outline:none;min-height:42px;line-height:1.5" placeholder="${p}"></textarea></div>`).join('')}
+<button class="btn btn-green" onclick="window.print()" style="margin-top:6px">🖨️ Print / Save as PDF</button>
+</div>`;}
+}
+
+function cp(t){navigator.clipboard?.writeText(t).then(()=>toast('Prompt copied!')).catch(()=>toast('Tap to use this prompt'));}
+
+// ── PROGRESSION ──────────────────────────────────────────────
+function renderProgression(){const isL=S.track==='leadership';set(`
+<div class="section-hdr"><h2>Career Path</h2><p>The full journey from Grade 1 to the top. Click any level to explore its competencies.</p></div>
+<div style="display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap">
+  <button class="btn ${isL?'btn-green':'btn-ghost'}" onclick="S.track='leadership';renderProgression()">👔 Leadership Track (Grades 1–8)</button>
+  <button class="btn ${!isL?'btn-purple':'btn-ghost'}" onclick="S.track='specialist';renderProgression()">⚡ Specialist Track (Grades 1–5)</button>
+</div>
+<div class="prog-track">
+${D[S.track].levels.map(l=>{const tc=S.track;const cur=S.grade===l.grade;const fb=Object.values(l.competencies)[0].b[0];return`<div class="prog-item"><div class="prog-dot-w"><div class="prog-dot pd${tc[0]} ${cur?(tc==='leadership'?'cur-l':'cur-s'):''}" onclick="showGrade(${l.grade})">${l.grade}</div></div><div class="prog-content" onclick="showGrade(${l.grade})"><div class="prog-cat">${l.category}</div><h4>Grade ${l.grade}: ${l.title}</h4><p>${l.summary}</p><p style="margin-top:5px;font-size:12px;color:var(--accent);font-style:italic">"${fb}"</p>${l.note?`<p style="margin-top:5px;font-size:11px;color:var(--text3)">ℹ️ ${l.note}</p>`:''}</div></div>`;}).join('')}
+</div>
+${!isL?'<div class="note-box">ℹ️ To progress beyond Specialist Grade 5, a move to the Leadership Track is required.</div>':''}`);}
+
+// ── SEARCH ───────────────────────────────────────────────────
+function handleSearch(q){if(!q||q.length<2){hideSR();return;}const res=[];const ql=q.toLowerCase();outer:for(const[tk,tr]of Object.entries(D)){for(const lv of tr.levels){for(const[ck,c]of Object.entries(lv.competencies)){for(const b of c.b){if(b.toLowerCase().includes(ql)){res.push({tk,grade:lv.grade,lt:lv.title,ct:c.title,b,h:b.replace(new RegExp(q,'gi'),m=>`<mark>${m}</mark>`)});if(res.length>=8)break outer;}}}}}
+  const el=document.getElementById('searchResults');
+  el.innerHTML=res.length===0?'<div style="padding:11px 13px;font-size:13px;color:var(--text3)">No results found</div>':res.map(r=>`<div class="sr-item" onclick="gotoR('${r.tk}',${r.grade})"><div class="sr-title">${r.h}</div><div class="sr-ctx">${r.ct} · ${r.tk==='leadership'?'Leadership':'Specialist'} G${r.grade}: ${r.lt}</div></div>`).join('');
+  el.classList.add('open');}
+function showSR(){if(document.getElementById('searchInput').value.length>=2)document.getElementById('searchResults').classList.add('open');}
+function hideSR(){document.getElementById('searchResults').classList.remove('open');}
+function gotoR(t,g){hideSR();document.getElementById('searchInput').value='';S.track=t;setTrack(t);showGrade(g);}
+
+// ── UTILS ────────────────────────────────────────────────────
+function set(h){const el=document.getElementById('mainContent');el.className='content fade-in';el.innerHTML=h;}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';setTimeout(()=>{t.style.opacity='0';},2000);}
+
+init();
+</script>
+</body>
+</html>
